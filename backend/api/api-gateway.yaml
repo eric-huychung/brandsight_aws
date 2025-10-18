@@ -1,0 +1,390 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'BrandSight API Gateway - REST API with Lambda Integration'
+
+Parameters:
+  Environment:
+    Type: String
+    Default: dev
+    AllowedValues: [dev, staging, prod]
+    Description: Deployment environment
+  
+  ApiName:
+    Type: String
+    Default: brandsight-api
+    Description: API Gateway name
+
+Resources:
+  # API Gateway
+  BrandSightAPI:
+    Type: AWS::ApiGateway::RestApi
+    Properties:
+      Name: !Sub '${ApiName}-${Environment}'
+      Description: BrandSight Brand Monitoring Platform API
+      EndpointConfiguration:
+        Types:
+          - REGIONAL
+      BinaryMediaTypes:
+        - application/pdf
+        - image/*
+      Tags:
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Project
+          Value: BrandSight
+
+  # Root Resource
+  RootResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref BrandSightAPI
+      ParentId: !GetAtt BrandSightAPI.RootResourceId
+      PathPart: ''
+
+  # Brand Analyzer Resource
+  BrandAnalyzerResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref BrandSightAPI
+      ParentId: !Ref RootResource
+      PathPart: brand-analyzer
+
+  # Mentions Tracker Resource
+  MentionsTrackerResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref BrandSightAPI
+      ParentId: !Ref RootResource
+      PathPart: mentions-tracker
+
+  # Website Analyzer Resource
+  WebsiteAnalyzerResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref BrandSightAPI
+      ParentId: !Ref RootResource
+      PathPart: website-analyzer
+
+  # PDF Reports Resource
+  PdfReportsResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref BrandSightAPI
+      ParentId: !Ref RootResource
+      PathPart: pdf-reports
+
+  # Admin Analytics Resource
+  AdminAnalyticsResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref BrandSightAPI
+      ParentId: !Ref RootResource
+      PathPart: admin-analytics
+
+  # Client Analytics Resource
+  ClientAnalyticsResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref BrandSightAPI
+      ParentId: !Ref RootResource
+      PathPart: client-analytics
+
+  # User Management Resource
+  UserManagementResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref BrandSightAPI
+      ParentId: !Ref RootResource
+      PathPart: user-management
+
+  # Access Requests Resource
+  AccessRequestsResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref BrandSightAPI
+      ParentId: !Ref RootResource
+      PathPart: access-requests
+
+  # User Resource
+  UserResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref BrandSightAPI
+      ParentId: !Ref RootResource
+      PathPart: user
+
+  # User Permissions Resource
+  UserPermissionsResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref BrandSightAPI
+      ParentId: !Ref UserResource
+      PathPart: permissions
+
+  # Lambda Integration Role
+  LambdaIntegrationRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: apigateway.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaRole
+
+  # Brand Analyzer Method
+  BrandAnalyzerMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref BrandSightAPI
+      ResourceId: !Ref BrandAnalyzerResource
+      HttpMethod: POST
+      AuthorizationType: NONE
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${BrandAnalyzerFunction}/invocations'
+        Credentials: !GetAtt LambdaIntegrationRole.Arn
+
+  # Mentions Tracker Method
+  MentionsTrackerMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref BrandSightAPI
+      ResourceId: !Ref MentionsTrackerResource
+      HttpMethod: POST
+      AuthorizationType: NONE
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${MentionsTrackerFunction}/invocations'
+        Credentials: !GetAtt LambdaIntegrationRole.Arn
+
+  # Website Analyzer Method
+  WebsiteAnalyzerMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref BrandSightAPI
+      ResourceId: !Ref WebsiteAnalyzerResource
+      HttpMethod: POST
+      AuthorizationType: NONE
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${WebsiteAnalyzerFunction}/invocations'
+        Credentials: !GetAtt LambdaIntegrationRole.Arn
+
+  # PDF Reports Method
+  PdfReportsMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref BrandSightAPI
+      ResourceId: !Ref PdfReportsResource
+      HttpMethod: POST
+      AuthorizationType: NONE
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${PdfReportFunction}/invocations'
+        Credentials: !GetAtt LambdaIntegrationRole.Arn
+
+  # Admin Analytics Method
+  AdminAnalyticsMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref BrandSightAPI
+      ResourceId: !Ref AdminAnalyticsResource
+      HttpMethod: POST
+      AuthorizationType: NONE
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${AdminAnalyticsFunction}/invocations'
+        Credentials: !GetAtt LambdaIntegrationRole.Arn
+
+  # Client Analytics Method
+  ClientAnalyticsMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref BrandSightAPI
+      ResourceId: !Ref ClientAnalyticsResource
+      HttpMethod: POST
+      AuthorizationType: NONE
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ClientAnalyticsFunction}/invocations'
+        Credentials: !GetAtt LambdaIntegrationRole.Arn
+
+  # User Management Methods
+  UserManagementGetMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref BrandSightAPI
+      ResourceId: !Ref UserManagementResource
+      HttpMethod: GET
+      AuthorizationType: NONE
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${UserManagementFunction}/invocations'
+        Credentials: !GetAtt LambdaIntegrationRole.Arn
+
+  UserManagementPostMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref BrandSightAPI
+      ResourceId: !Ref UserManagementResource
+      HttpMethod: POST
+      AuthorizationType: NONE
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${UserManagementFunction}/invocations'
+        Credentials: !GetAtt LambdaIntegrationRole.Arn
+
+  # Access Requests Method
+  AccessRequestsMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref BrandSightAPI
+      ResourceId: !Ref AccessRequestsResource
+      HttpMethod: POST
+      AuthorizationType: NONE
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${AccessRequestFunction}/invocations'
+        Credentials: !GetAtt LambdaIntegrationRole.Arn
+
+  # User Permissions Method
+  UserPermissionsMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref BrandSightAPI
+      ResourceId: !Ref UserPermissionsResource
+      HttpMethod: GET
+      AuthorizationType: NONE
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${UserManagementFunction}/invocations'
+        Credentials: !GetAtt LambdaIntegrationRole.Arn
+
+  # Lambda Permission for API Gateway
+  BrandAnalyzerPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref BrandAnalyzerFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub 'arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${BrandSightAPI}/*/*'
+
+  MentionsTrackerPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref MentionsTrackerFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub 'arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${BrandSightAPI}/*/*'
+
+  WebsiteAnalyzerPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref WebsiteAnalyzerFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub 'arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${BrandSightAPI}/*/*'
+
+  PdfReportPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref PdfReportFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub 'arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${BrandSightAPI}/*/*'
+
+  AdminAnalyticsPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref AdminAnalyticsFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub 'arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${BrandSightAPI}/*/*'
+
+  ClientAnalyticsPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref ClientAnalyticsFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub 'arn:aws:execute-api:${AWS::Region}:${AWS::Region}:${BrandSightAPI}/*/*'
+
+  UserManagementPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref UserManagementFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub 'arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${BrandSightAPI}/*/*'
+
+  AccessRequestPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref AccessRequestFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub 'arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${BrandSightAPI}/*/*'
+
+  # Deployment
+  Deployment:
+    Type: AWS::ApiGateway::Deployment
+    DependsOn:
+      - BrandAnalyzerMethod
+      - MentionsTrackerMethod
+      - WebsiteAnalyzerMethod
+      - PdfReportsMethod
+      - AdminAnalyticsMethod
+      - ClientAnalyticsMethod
+      - UserManagementGetMethod
+      - UserManagementPostMethod
+      - AccessRequestsMethod
+      - UserPermissionsMethod
+    Properties:
+      RestApiId: !Ref BrandSightAPI
+      StageName: !Ref Environment
+
+  # Stage
+  Stage:
+    Type: AWS::ApiGateway::Stage
+    Properties:
+      DeploymentId: !Ref Deployment
+      RestApiId: !Ref BrandSightAPI
+      StageName: !Ref Environment
+      MethodSettings:
+        - ResourcePath: '/*'
+          HttpMethod: '*'
+          MetricsEnabled: true
+          DataTraceEnabled: true
+          LoggingLevel: INFO
+
+Outputs:
+  ApiId:
+    Description: API Gateway ID
+    Value: !Ref BrandSightAPI
+    Export:
+      Name: !Sub '${AWS::StackName}-ApiId'
+
+  ApiUrl:
+    Description: API Gateway URL
+    Value: !Sub 'https://${BrandSightAPI}.execute-api.${AWS::Region}.amazonaws.com/${Environment}'
+    Export:
+      Name: !Sub '${AWS::StackName}-ApiUrl'
+
+  ApiName:
+    Description: API Gateway Name
+    Value: !Ref BrandSightAPI
+    Export:
+      Name: !Sub '${AWS::StackName}-ApiName'

@@ -1,0 +1,156 @@
+/* Print-specific styles for PDF generation */
+@media print, screen {
+  .print-mode {
+    background: white !important;
+    color: black !important;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    line-height: 1.5 !important;
+    font-size: 14px !important;
+  }
+  
+  .print-mode * {
+    box-sizing: border-box !important;
+  }
+  
+  .print-mode .hide-in-print {
+    display: none !important;
+  }
+  
+  .print-mode .sidebar-container,
+  .print-mode nav,
+  .print-mode .top-nav,
+  .print-mode footer,
+  .print-mode .dashboard-sidebar {
+    display: none !important;
+  }
+  
+  .print-mode .main-content {
+    margin: 0 !important;
+    padding: 20px !important;
+    max-width: none !important;
+    width: 100% !important;
+  }
+  
+  /* Card styles */
+  .print-mode .aws-card,
+  .print-mode .card,
+  .print-mode [class*="Card"] {
+    page-break-inside: avoid;
+    margin-bottom: 20px !important;
+    border: 1px solid #e5e7eb !important;
+    border-radius: 8px !important;
+    background: white !important;
+    padding: 16px !important;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1) !important;
+  }
+  
+  /* Grid layouts */
+  .print-mode .grid {
+    display: grid !important;
+    gap: 16px !important;
+    page-break-inside: avoid;
+  }
+  
+  .print-mode .grid-cols-1 { grid-template-columns: 1fr !important; }
+  .print-mode .grid-cols-2 { grid-template-columns: 1fr 1fr !important; }
+  .print-mode .grid-cols-3 { grid-template-columns: 1fr 1fr 1fr !important; }
+  .print-mode .grid-cols-4 { grid-template-columns: 1fr 1fr 1fr 1fr !important; }
+  
+  /* Flexbox layouts */
+  .print-mode .flex {
+    display: flex !important;
+  }
+  
+  .print-mode .flex-col { flex-direction: column !important; }
+  .print-mode .items-center { align-items: center !important; }
+  .print-mode .justify-between { justify-content: space-between !important; }
+  .print-mode .justify-center { justify-content: center !important; }
+  .print-mode .gap-1 { gap: 4px !important; }
+  .print-mode .gap-2 { gap: 8px !important; }
+  .print-mode .gap-3 { gap: 12px !important; }
+  .print-mode .gap-4 { gap: 16px !important; }
+  .print-mode .gap-6 { gap: 24px !important; }
+  
+  /* Typography */
+  .print-mode h1, .print-mode h2, .print-mode h3 {
+    page-break-after: avoid;
+    color: #1f2937 !important;
+    font-weight: 600 !important;
+  }
+  
+  .print-mode h1 { font-size: 24px !important; margin-bottom: 8px !important; }
+  .print-mode h2 { font-size: 20px !important; margin-bottom: 16px !important; margin-top: 24px !important; }
+  .print-mode h3 { font-size: 18px !important; margin-bottom: 12px !important; }
+  
+  .print-mode .text-4xl { font-size: 36px !important; font-weight: 700 !important; }
+  .print-mode .text-3xl { font-size: 30px !important; font-weight: 700 !important; }
+  .print-mode .text-2xl { font-size: 24px !important; font-weight: 600 !important; }
+  .print-mode .text-xl { font-size: 20px !important; font-weight: 600 !important; }
+  .print-mode .text-lg { font-size: 18px !important; }
+  .print-mode .text-sm { font-size: 14px !important; color: #6b7280 !important; }
+  .print-mode .text-xs { font-size: 12px !important; color: #6b7280 !important; }
+  
+  /* Colors */
+  .print-mode .text-gray-500,
+  .print-mode .text-gray-600,
+  .print-mode .text-muted-foreground { color: #6b7280 !important; }
+  
+  .print-mode .text-gray-900,
+  .print-mode .text-black { color: #1f2937 !important; }
+  
+  .print-mode .text-green-500 { color: #10b981 !important; }
+  .print-mode .text-red-500 { color: #ef4444 !important; }
+  .print-mode .text-blue-500 { color: #3b82f6 !important; }
+  
+  /* Ensure charts and content are visible */
+  .print-mode .recharts-wrapper {
+    background: white !important;
+    border: 1px solid #e5e7eb !important;
+    border-radius: 6px !important;
+    padding: 12px !important;
+  }
+  
+  .print-mode .bg-gradient-to-br,
+  .print-mode [class*="bg-gradient"] {
+    background: #f8fafc !important;
+    border: 1px solid #e5e7eb !important;
+  }
+  
+  /* Spacing utilities */
+  .print-mode .space-y-6 > * + * { margin-top: 24px !important; }
+  .print-mode .space-y-4 > * + * { margin-top: 16px !important; }
+  .print-mode .space-y-3 > * + * { margin-top: 12px !important; }
+  .print-mode .space-y-2 > * + * { margin-top: 8px !important; }
+  
+  .print-mode .mb-8 { margin-bottom: 32px !important; }
+  .print-mode .mb-6 { margin-bottom: 24px !important; }
+  .print-mode .mb-4 { margin-bottom: 16px !important; }
+  .print-mode .mb-2 { margin-bottom: 8px !important; }
+  
+  /* Padding utilities */
+  .print-mode .p-6 { padding: 24px !important; }
+  .print-mode .p-4 { padding: 16px !important; }
+  .print-mode .p-3 { padding: 12px !important; }
+  .print-mode .p-2 { padding: 8px !important; }
+  
+  /* Badges and indicators */
+  .print-mode .badge,
+  .print-mode [class*="Badge"] {
+    display: inline-flex !important;
+    align-items: center !important;
+    padding: 4px 8px !important;
+    border-radius: 4px !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    border: 1px solid #e5e7eb !important;
+  }
+  
+  /* Progress bars */
+  .print-mode [class*="Progress"],
+  .print-mode .progress {
+    background-color: #f3f4f6 !important;
+    border-radius: 4px !important;
+    height: 8px !important;
+    overflow: hidden !important;
+  }
+}

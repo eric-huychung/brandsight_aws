@@ -1,0 +1,71 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'DynamoDB table for BrandSight brand assignments'
+
+Parameters:
+  Environment:
+    Type: String
+    Default: 'production'
+    AllowedValues: ['development', 'staging', 'production']
+    Description: 'Environment name'
+
+Resources:
+  BrandAssignmentsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub 'brandsight-brand-assignments-${Environment}'
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: user_id
+          AttributeType: S
+        - AttributeName: brand_name
+          AttributeType: S
+        - AttributeName: assigned_at
+          AttributeType: S
+        - AttributeName: status
+          AttributeType: S
+      KeySchema:
+        - AttributeName: user_id
+          KeyType: HASH
+        - AttributeName: brand_name
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: brand-status-index
+          KeySchema:
+            - AttributeName: brand_name
+              KeyType: HASH
+            - AttributeName: status
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+        - IndexName: status-assigned-index
+          KeySchema:
+            - AttributeName: status
+              KeyType: HASH
+            - AttributeName: assigned_at
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      SSESpecification:
+        SSEEnabled: true
+      Tags:
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Application
+          Value: BrandSight
+        - Key: Component
+          Value: BrandAssignments
+
+Outputs:
+  BrandAssignmentsTableName:
+    Description: 'Name of the brand assignments DynamoDB table'
+    Value: !Ref BrandAssignmentsTable
+    Export:
+      Name: !Sub '${AWS::StackName}-BrandAssignmentsTableName'
+  
+  BrandAssignmentsTableArn:
+    Description: 'ARN of the brand assignments DynamoDB table'
+    Value: !GetAtt BrandAssignmentsTable.Arn
+    Export:
+      Name: !Sub '${AWS::StackName}-BrandAssignmentsTableArn'

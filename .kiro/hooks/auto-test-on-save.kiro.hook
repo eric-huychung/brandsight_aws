@@ -1,0 +1,16 @@
+{
+  "enabled": true,
+  "name": "Auto Test on Save",
+  "description": "Automatically run backend tests when Python files are saved with minimal verbosity",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "**/*.py"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A Python file has been saved. Run the appropriate backend tests for this file and report any failures. IMPORTANT: Use minimal verbosity to prevent session timeouts - use pytest -q or pytest --tb=short -q. If this is a test file, run it directly with filtering (pytest -q -k 'test_name'). If this is a source file, find and run related tests."
+  }
+}

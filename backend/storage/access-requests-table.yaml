@@ -1,0 +1,59 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'DynamoDB table for BrandSight access requests'
+
+Parameters:
+  Environment:
+    Type: String
+    Default: 'production'
+    AllowedValues: ['development', 'staging', 'production']
+    Description: 'Environment name'
+
+Resources:
+  AccessRequestsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub 'brandsight-access-requests-${Environment}'
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: user_id
+          AttributeType: S
+        - AttributeName: status
+          AttributeType: S
+        - AttributeName: created_at
+          AttributeType: S
+      KeySchema:
+        - AttributeName: user_id
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: status-created-index
+          KeySchema:
+            - AttributeName: status
+              KeyType: HASH
+            - AttributeName: created_at
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      SSESpecification:
+        SSEEnabled: true
+      Tags:
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Application
+          Value: BrandSight
+        - Key: Component
+          Value: AccessRequests
+
+Outputs:
+  AccessRequestsTableName:
+    Description: 'Name of the access requests DynamoDB table'
+    Value: !Ref AccessRequestsTable
+    Export:
+      Name: !Sub '${AWS::StackName}-AccessRequestsTableName'
+  
+  AccessRequestsTableArn:
+    Description: 'ARN of the access requests DynamoDB table'
+    Value: !GetAtt AccessRequestsTable.Arn
+    Export:
+      Name: !Sub '${AWS::StackName}-AccessRequestsTableArn'
